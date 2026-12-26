@@ -46,10 +46,6 @@ alias la='eza -a'
 alias lla='eza -la'
 alias lt='eza --tree'
 alias cat='bat --style=plain --paging=never'
-# bgrep replaces rg (drop-in; guarded so a missing bgrep keeps real rg)
-if command -q bgrep
-    alias rg='bgrep'
-end
 
 # yazi cwd wrapper (ports nu `y` def)
 function y

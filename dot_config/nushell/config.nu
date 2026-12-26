@@ -32,8 +32,8 @@ source ($nu.default-config-dir | path join notebrain.nu)
 use ($nu.default-config-dir | path join mise.nu)
 
 # mise.nu sets a snapshot PATH (no ~/.local/bin) and its pre-prompt hook
-# rebuilds PATH from __MISE_ORIG_PATH — include ~/.local/bin in both so
-# bgrep (alias rg below) resolves in interactive nu.
+# rebuilds PATH from __MISE_ORIG_PATH — include ~/.local/bin and Blood shims
+# in both so background agents and nu startup resolve the same PATH.
 let blood_shims = ($env.HOME | path join ".blood" "shims")
 if "__MISE_ORIG_PATH" in $env {
     $env.__MISE_ORIG_PATH = ($env.__MISE_ORIG_PATH | split row (char esep) | prepend ($env.HOME | path join ".local" "bin") | prepend $blood_shims | uniq | str join (char esep))
@@ -48,8 +48,9 @@ alias la = eza -a
 alias lla = eza -la
 alias lt = eza --tree
 alias cat = bat --style=plain --paging=never
-# bgrep replaces rg (drop-in)
-alias rg = bgrep
+
+# nu has a built-in du; route du through the external Blood shim on PATH.
+def --wrapped du [...args] { ^du ...$args }
 
 def --env y [...args] {
 	let tmp = (mktemp -t "yazi-cwd.XXXXXX")
