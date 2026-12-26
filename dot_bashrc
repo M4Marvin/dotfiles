@@ -1,0 +1,97 @@
+# Managed by chezmoi (~/codes/dotfiles/dot_bashrc)
+# Interactive bash. Login shells also read ~/.bash_profile.
+
+# Shared environment (machine-local, baked by Omarchy on Beast).
+if [ -f "$HOME/.config/environment/env.sh" ]; then
+  . "$HOME/.config/environment/env.sh"
+fi
+
+# Omarchy defaults when present (Linux desktop).
+if [ -n "${OMARCHY_PATH:-}" ] && [ -r "$OMARCHY_PATH/default/bash/rc" ]; then
+  . "$OMARCHY_PATH/default/bash/rc"
+fi
+
+# Common environment (matches nushell/fish/zsh).
+export CARGO_HOME="$HOME/.cargo"
+export RUSTUP_HOME="$HOME/.rustup"
+export BAT_THEME="Catppuccin Mocha"
+export EZA_CONFIG_DIR="$HOME/.config/eza"
+export EDITOR=nvim
+export CARAPACE_BRIDGES="zsh,fish,bash,inshellisense"
+case "$(uname -s)" in
+  Darwin) export SHELL=/bin/zsh ;;
+  *) export SHELL=/usr/bin/bash ;;
+esac
+
+case ":$PATH:" in *":$HOME/.local/bin:"*) ;; *) PATH="$HOME/.local/bin:$PATH" ;; esac
+if [ -d /opt/homebrew/bin ]; then
+  case ":$PATH:" in *":/opt/homebrew/bin:"*) ;; *) PATH="/opt/homebrew/bin:/opt/homebrew/sbin:$PATH" ;; esac
+fi
+if command -v mise >/dev/null 2>&1; then
+  eval "$(mise activate bash)"
+fi
+
+_blood_path_prepend() {
+  if [ -d "$HOME/.blood/shims" ]; then
+    local oldifs="$IFS" d newpath=""
+    IFS=:
+    for d in $PATH; do
+      [ "$d" = "$HOME/.blood/shims" ] && continue
+      newpath="${newpath:+$newpath:}$d"
+    done
+    IFS="$oldifs"
+    PATH="$HOME/.blood/shims${newpath:+:$newpath}"
+    export PATH
+  fi
+}
+_blood_path_prepend
+
+# Aliases (match nushell/fish).
+alias ll='eza -l'
+alias la='eza -a'
+alias lla='eza -la'
+alias lt='eza --tree'
+alias cat='bat --style=plain --paging=never'
+
+# yazi cwd wrapper.
+y() {
+  local tmp cwd
+  tmp=$(mktemp "${TMPDIR:-/tmp}/yazi-cwd.XXXXXX") || return 1
+  command yazi "$@" --cwd-file="$tmp"
+  if [ -f "$tmp" ]; then
+    cwd=$(cat "$tmp")
+    if [ -n "$cwd" ] && [ "$cwd" != "$PWD" ] && [ -d "$cwd" ]; then
+      cd "$cwd" || true
+    fi
+  fi
+  rm -f "$tmp"
+}
+
+# fj wrapper: default to git.m4marvin.com; pass through when -H/--host is given.
+fj() {
+  local a
+  for a in "$@"; do
+    case "$a" in
+      -H|--host|--host=*) command fj "$@"; return ;;
+    esac
+  done
+  command fj -H git.m4marvin.com "$@"
+}
+
+case "$-" in
+  *i*)
+    if command -v starship >/dev/null 2>&1; then
+      eval "$(starship init bash)"
+    fi
+    if command -v zoxide >/dev/null 2>&1; then
+      eval "$(zoxide init bash --cmd cd --hook pwd)"
+    fi
+    if command -v atuin >/dev/null 2>&1; then
+      eval "$(atuin init bash)"
+    fi
+    case ";${PROMPT_COMMAND:-};" in
+      *";_blood_path_prepend;"*) ;;
+      *) PROMPT_COMMAND="${PROMPT_COMMAND:+$PROMPT_COMMAND; }_blood_path_prepend" ;;
+    esac
+    ;;
+esac

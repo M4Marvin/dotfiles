@@ -1,0 +1,2 @@
+# Managed by chezmoi (~/codes/dotfiles/dot_zprofile)
+export XDG_CONFIG_HOME="${XDG_CONFIG_HOME:-$HOME/.config}"

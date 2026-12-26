@@ -1,0 +1,43 @@
+# Managed by chezmoi (~/codes/dotfiles/dot_bash_profile)
+# Login shells, including non-interactive `bash -lc` calls from agents.
+
+if [ -f "$HOME/.config/environment/env.sh" ]; then
+  . "$HOME/.config/environment/env.sh"
+fi
+if [ -n "${OMARCHY_PATH:-}" ] && [ -r "$OMARCHY_PATH/default/bash/env-bootstrap" ]; then
+  . "$OMARCHY_PATH/default/bash/env-bootstrap"
+fi
+
+export CARGO_HOME="$HOME/.cargo"
+export RUSTUP_HOME="$HOME/.rustup"
+export BAT_THEME="Catppuccin Mocha"
+export EZA_CONFIG_DIR="$HOME/.config/eza"
+export EDITOR=nvim
+export CARAPACE_BRIDGES="zsh,fish,bash,inshellisense"
+case "$(uname -s)" in
+  Darwin) export SHELL=/bin/zsh ;;
+  *) export SHELL=/usr/bin/bash ;;
+esac
+
+case ":$PATH:" in *":$HOME/.local/bin:"*) ;; *) PATH="$HOME/.local/bin:$PATH" ;; esac
+if [ -d /opt/homebrew/bin ]; then
+  case ":$PATH:" in *":/opt/homebrew/bin:"*) ;; *) PATH="/opt/homebrew/bin:/opt/homebrew/sbin:$PATH" ;; esac
+fi
+if command -v mise >/dev/null 2>&1; then
+  eval "$(mise env -s bash)"
+fi
+if [ -d "$HOME/.blood/shims" ]; then
+  oldifs="$IFS"; IFS=:; newpath=""
+  for d in $PATH; do
+    [ "$d" = "$HOME/.blood/shims" ] && continue
+    newpath="${newpath:+$newpath:}$d"
+  done
+  IFS="$oldifs"
+  PATH="$HOME/.blood/shims${newpath:+:$newpath}"
+  export PATH
+  unset oldifs newpath d
+fi
+
+case "$-" in
+  *i*) [ -r "$HOME/.bashrc" ] && . "$HOME/.bashrc" ;;
+esac

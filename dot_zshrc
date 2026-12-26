@@ -1,12 +1,50 @@
 # Managed by chezmoi (~/codes/dotfiles/dot_zshrc)
+# Interactive zsh (macOS).
 
-# Blood CLI drop-ins first on PATH (installed via mise; shims from blood-tools)
-if [ -d "$HOME/.blood/shims" ]; then
-  path=("$HOME/.blood/shims" $path)
-  export PATH
+alias ll='eza -l'
+alias la='eza -a'
+alias lla='eza -la'
+alias lt='eza --tree'
+alias cat='bat --style=plain --paging=never'
+
+# yazi cwd wrapper.
+y() {
+  local tmp cwd
+  tmp=$(mktemp "${TMPDIR:-/tmp}/yazi-cwd.XXXXXX") || return 1
+  command yazi "$@" --cwd-file="$tmp"
+  if [ -f "$tmp" ]; then
+    cwd=$(cat "$tmp")
+    if [ -n "$cwd" ] && [ "$cwd" != "$PWD" ] && [ -d "$cwd" ]; then
+      cd "$cwd" || true
+    fi
+  fi
+  rm -f "$tmp"
+}
+
+# fj wrapper: default to git.m4marvin.com; pass through when -H/--host is given.
+fj() {
+  local a
+  for a in "$@"; do
+    case "$a" in
+      -H|--host|--host=*) command fj "$@"; return ;;
+    esac
+  done
+  command fj -H git.m4marvin.com "$@"
+}
+
+if [ -n "${OMARCHY_PATH:-}" ] && [ -r "$OMARCHY_PATH/default/zsh/rc" ]; then
+  . "$OMARCHY_PATH/default/zsh/rc"
 fi
-
-# Atuin shell history (matches fish, bash, nushell)
+if command -v starship >/dev/null 2>&1; then
+  eval "$(starship init zsh)"
+fi
+if command -v zoxide >/dev/null 2>&1; then
+  eval "$(zoxide init zsh --cmd cd --hook pwd)"
+fi
 if command -v atuin >/dev/null 2>&1; then
   eval "$(atuin init zsh)"
 fi
+
+_blood_path_prepend
+precmd_functions+=(_blood_path_prepend)
+chpwd_functions+=(_blood_path_prepend)

@@ -1,0 +1,34 @@
+# Managed by chezmoi (~/codes/dotfiles/dot_zshenv)
+# Sourced for every zsh invocation, including non-interactive agent shells.
+
+if [ -f "$HOME/.config/environment/env.sh" ]; then
+  . "$HOME/.config/environment/env.sh"
+fi
+
+export CARGO_HOME="$HOME/.cargo"
+export RUSTUP_HOME="$HOME/.rustup"
+export BAT_THEME="Catppuccin Mocha"
+export EZA_CONFIG_DIR="$HOME/.config/eza"
+export EDITOR=nvim
+export CARAPACE_BRIDGES="zsh,fish,bash,inshellisense"
+export SHELL=/bin/zsh
+
+case ":$PATH:" in *":$HOME/.local/bin:"*) ;; *) PATH="$HOME/.local/bin:$PATH" ;; esac
+if [ -d /opt/homebrew/bin ]; then
+  case ":$PATH:" in *":/opt/homebrew/bin:"*) ;; *) PATH="/opt/homebrew/bin:/opt/homebrew/sbin:$PATH" ;; esac
+fi
+if command -v mise >/dev/null 2>&1; then
+  eval "$(mise env -s zsh)"
+fi
+
+_blood_path_prepend() {
+  if [ -d "$HOME/.blood/shims" ]; then
+    local d parts=()
+    for d in $path; do
+      [ "$d" = "$HOME/.blood/shims" ] || parts+=("$d")
+    done
+    path=("$HOME/.blood/shims" $parts)
+    export PATH
+  fi
+}
+_blood_path_prepend
