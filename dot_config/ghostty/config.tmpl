@@ -10,11 +10,11 @@ font-style-bold = Black
 font-style-italic = Bold Italic
 font-style-bold-italic = Black Italic
 font-feature = calt
-command = /bin/zsh
+command = /opt/homebrew/bin/nu
 auto-update-channel = tip
 {{- else }}
 font-family = Google Sans Code NF
-command = /usr/bin/bash
+command = {{ .chezmoi.homeDir }}/.local/share/mise/shims/nu
 {{- end }}
 font-size = 16
 background-opacity = 0.95

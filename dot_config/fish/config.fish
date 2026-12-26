@@ -1,18 +1,10 @@
 # Fish main config — managed by chezmoi (~/codes/dotfiles/dot_config/fish/config.fish)
 # conf.d/*.fish runs before this file (official fish startup order).
 
-# Login shells hand off to bash on Linux and zsh on macOS.
-# Interactive non-login `fish` stays available when started from another shell.
-if status is-interactive; and status is-login
-    if test (uname) = Darwin
-        if command -q zsh
-            exec zsh
-        end
-    else
-        if command -q bash
-            exec bash
-        end
-    end
+# Nushell is the interactive login shell for humans on every machine.
+# `fish` started from a shell is non-login, so fish stays available there.
+if status is-interactive; and status-is-login; and command -q nu
+    exec nu
 end
 
 # Interactive-only settings

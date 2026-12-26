@@ -8,3 +8,10 @@ if $nu.os-info.name == "macos" {
 
 $env.CARGO_HOME = ($env.HOME | path join ".cargo")
 $env.RUSTUP_HOME = ($env.HOME | path join ".rustup")
+
+# Agents launched from nushell use a POSIX shell (bash/zsh), never nu.
+if $nu.os-info.name == "macos" {
+    $env.SHELL = "/bin/zsh"
+} else {
+    $env.SHELL = "/usr/bin/bash"
+}
