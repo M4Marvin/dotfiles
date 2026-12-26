@@ -39,9 +39,6 @@ if "__MISE_ORIG_PATH" in $env {
     $env.__MISE_ORIG_PATH = ($env.__MISE_ORIG_PATH | split row (char esep) | prepend ($env.HOME | path join ".local" "bin") | prepend $blood_shims | uniq | str join (char esep))
 }
 path add ($env.HOME | path join ".local" "bin")
-if ($blood_shims | path exists) {
-    $env.PATH = ($env.PATH | prepend $blood_shims | uniq)
-}
 
 alias ll = eza -l
 alias la = eza -a
@@ -126,4 +123,9 @@ def --env import-bash-env [env_file: path] {
 let shared_env_file = ($env.HOME | path join ".config" "environment" "env.sh")
 if ($shared_env_file | path exists) and ((which bash | is-not-empty)) {
     import-bash-env $shared_env_file
+}
+
+# Blood shims must win over anything imported below/above.
+if ($blood_shims | path exists) {
+    $env.PATH = ($env.PATH | prepend $blood_shims | uniq)
 }
