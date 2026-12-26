@@ -12,21 +12,14 @@ if $nu.os-info.name == "macos" {
     path add ($env.HOME | path join "Library" "pnpm" "bin")
 }
 
+# Generated per machine (see README): starship.nu, zoxide.nu, atuin.nu, carapace.nu.
 source ($nu.default-config-dir | path join "catppuccin_mocha.nu")
-if ($nu.default-config-dir | path join "starship.nu" | path exists) {
-    source ($nu.default-config-dir | path join "starship.nu")
-}
-if ($nu.default-config-dir | path join "zoxide.nu" | path exists) {
-    source ($nu.default-config-dir | path join "zoxide.nu")
-}
-if ($nu.default-config-dir | path join "atuin.nu" | path exists) {
-    source ($nu.default-config-dir | path join "atuin.nu")
-}
+source ($nu.default-config-dir | path join "starship.nu")
+source ($nu.default-config-dir | path join "zoxide.nu")
+source ($nu.default-config-dir | path join "atuin.nu")
 
 $env.CARAPACE_BRIDGES = 'zsh,fish,bash,inshellisense'
-if ($nu.default-config-dir | path join "carapace.nu" | path exists) {
-    source ($nu.default-config-dir | path join "carapace.nu")
-}
+source ($nu.default-config-dir | path join "carapace.nu")
 
 $env.config.completions.external = {
     enable: true
