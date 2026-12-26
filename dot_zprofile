@@ -1,2 +1,8 @@
 # Managed by chezmoi (~/codes/dotfiles/dot_zprofile)
 export XDG_CONFIG_HOME="${XDG_CONFIG_HOME:-$HOME/.config}"
+
+# macOS /etc/zprofile runs path_helper after zshenv; re-apply env so login
+# shells (including non-interactive `zsh -lc`) keep mise + Blood on PATH.
+if [ -r "$HOME/.zshenv" ]; then
+  . "$HOME/.zshenv"
+fi
