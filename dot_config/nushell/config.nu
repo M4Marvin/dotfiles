@@ -4,6 +4,7 @@ path add ($env.HOME | path join ".cargo" "bin")
 path add ($env.HOME | path join ".bun" "bin")
 path add ($env.HOME | path join ".opencode" "bin")
 path add ($env.HOME | path join ".grok" "bin")
+path add ($env.HOME | path join ".local" "bin")
 
 if $nu.os-info.name == "macos" {
     path add "/opt/homebrew/bin"
@@ -12,11 +13,20 @@ if $nu.os-info.name == "macos" {
 }
 
 source ($nu.default-config-dir | path join "catppuccin_mocha.nu")
-source ($nu.default-config-dir | path join "starship.nu")
-source ~/.zoxide.nu
+if ($nu.default-config-dir | path join "starship.nu" | path exists) {
+    source ($nu.default-config-dir | path join "starship.nu")
+}
+if ($nu.default-config-dir | path join "zoxide.nu" | path exists) {
+    source ($nu.default-config-dir | path join "zoxide.nu")
+}
+if ($nu.default-config-dir | path join "atuin.nu" | path exists) {
+    source ($nu.default-config-dir | path join "atuin.nu")
+}
 
 $env.CARAPACE_BRIDGES = 'zsh,fish,bash,inshellisense'
-source $"($nu.cache-dir)/carapace.nu"
+if ($nu.default-config-dir | path join "carapace.nu" | path exists) {
+    source ($nu.default-config-dir | path join "carapace.nu")
+}
 
 $env.config.completions.external = {
     enable: true
@@ -28,11 +38,21 @@ source ($nu.default-config-dir | path join notebrain.nu)
 
 use ($nu.default-config-dir | path join mise.nu)
 
+# mise.nu sets a snapshot PATH (no ~/.local/bin) and its pre-prompt hook
+# rebuilds PATH from __MISE_ORIG_PATH — include ~/.local/bin in both so
+# bgrep (alias rg below) resolves in interactive nu.
+if "__MISE_ORIG_PATH" in $env {
+    $env.__MISE_ORIG_PATH = ($env.__MISE_ORIG_PATH | split row (char esep) | prepend ($env.HOME | path join ".local" "bin") | uniq | str join (char esep))
+}
+path add ($env.HOME | path join ".local" "bin")
+
 alias ll = eza -l
 alias la = eza -a
 alias lla = eza -la
 alias lt = eza --tree
 alias cat = bat --style=plain --paging=never
+# bgrep replaces rg (drop-in)
+alias rg = bgrep
 
 def --env y [...args] {
 	let tmp = (mktemp -t "yazi-cwd.XXXXXX")
@@ -71,3 +91,41 @@ $env.config.hooks.pre_prompt = ($env.config.hooks.pre_prompt | append {
         } | ignore
     }
 })
+
+# Nix environment (env.nu is not auto-sourced in non-login sessions)
+if ("NIX_PROFILES" not-in $env) and ($nu.env-path | path exists) {
+    source ($nu.env-path)
+}
+
+# Shared environment with bash (last, so it wins over mise.nu and env.nu)
+def --env import-bash-env [env_file: path] {
+    let declared = (open --raw $env_file
+        | lines
+        | each {|line|
+            let trimmed = ($line | str trim)
+            if $trimmed =~ '^export\s+[A-Za-z_][A-Za-z0-9_]*=' {
+                $trimmed | str replace --regex '^export\s+([A-Za-z_][A-Za-z0-9_]*)=.*$' '$1'
+            } else {
+                null
+            }
+        }
+        | compact)
+
+    let dump = (^bash -c 'for f in /etc/profile.d/*.sh; do [ -r "$f" ] && . "$f" >/dev/null 2>&1; done; [ -r "$1" ] && . "$1"; /usr/bin/env -0' _ $env_file | into string)
+
+    for chunk in ($dump | split row (char nul)) {
+        let pair = ($chunk | str replace --regex '^\n|\n$' '')
+        if $pair =~ '^[A-Za-z_][A-Za-z0-9_]*=' {
+            let key = ($pair | str replace --regex '^([A-Za-z_][A-Za-z0-9_]*)=.*$' '$1')
+            let value = ($pair | str replace --regex '^[A-Za-z_][A-Za-z0-9_]*=' '')
+            if ($key in $declared) or ($key not-in $env) {
+                load-env {($key): (if $key == "PATH" { $value | split row (char esep) } else { $value })}
+            }
+        }
+    }
+}
+
+let shared_env_file = ($env.HOME | path join ".config" "environment" "env.sh")
+if ($shared_env_file | path exists) and ((which bash | is-not-empty)) {
+    import-bash-env $shared_env_file
+}

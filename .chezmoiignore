@@ -2,6 +2,8 @@
 .config/nushell/starship.nu
 .config/nushell/carapace.nu
 .config/nushell/mise.nu
+.config/nushell/zoxide.nu
+.config/nushell/atuin.nu
 .config/nushell/history.txt
 # Per-machine auth state - never synced
 .config/gh/hosts.yml

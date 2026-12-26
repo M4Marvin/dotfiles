@@ -2,13 +2,21 @@
 config-file = ?"~/.local/state/omarchy/current/theme/ghostty.conf"
 
 theme = Catppuccin Mocha
-font-family = Google Sans Code NF
-font-size = 16
 {{- if eq .chezmoi.os "darwin" }}
-command = /opt/homebrew/bin/fish
+font-family = OpenMono Kinky Nerd
+font-family = Symbols Nerd Font
+font-style = Bold
+font-style-bold = Black
+font-style-italic = Bold Italic
+font-style-bold-italic = Black Italic
+font-feature = calt
+command = /opt/homebrew/bin/nu
+auto-update-channel = tip
 {{- else }}
-command = {{ .chezmoi.homeDir }}/.cargo/bin/nu
+font-family = Google Sans Code NF
+command = {{ .chezmoi.homeDir }}/.local/share/mise/shims/nu
 {{- end }}
+font-size = 16
 background-opacity = 0.95
 
 # Window
@@ -31,7 +39,8 @@ shell-integration-features = no-cursor,ssh-env
 # Shaders
 custom-shader = shaders/cursor_warp.glsl
 custom-shader = shaders/ripple_cursor.glsl
-custom-shader-animation = always
+# Animate on terminal activity only (default); `always` burns GPU/CPU 24/7.
+custom-shader-animation = true
 
 # Clipboard
 keybind = shift+insert=paste_from_clipboard

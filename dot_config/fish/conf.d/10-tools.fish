@@ -2,6 +2,7 @@
 #   starship: `starship init fish | source`
 #   zoxide:   `zoxide init fish --cmd cd --hook pwd | source` (matches nu flags)
 #   mise:     `mise activate fish | source`
+#   atuin:    `atuin init fish | source`
 # Guarded so a missing binary never breaks shell startup.
 
 if status is-interactive
@@ -16,5 +17,8 @@ if status is-interactive
     end
     if command -q carapace
         carapace _carapace fish | source
+    end
+    if command -q atuin
+        atuin init fish | source
     end
 end

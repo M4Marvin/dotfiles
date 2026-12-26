@@ -1,8 +1,17 @@
 # Fish main config — managed by chezmoi (~/codes/dotfiles/dot_config/fish/config.fish)
 # conf.d/*.fish runs before this file (official fish startup order).
 
+# Nushell is the default interactive login shell on every machine.
+# `fish` started from a shell is non-login, so fish stays available there.
+if status is-interactive; and status is-login; and command -q nu
+    exec nu
+end
+
 # Interactive-only settings
 if status is-interactive
+    # Suppress the default "Welcome to fish" banner.
+    set -g fish_greeting
+
     # Catppuccin Mocha is applied per-tool (bat, eza, starship, ghostty).
     # Fish native highlighting stays default; starship provides the prompt.
 
@@ -37,6 +46,10 @@ alias la='eza -a'
 alias lla='eza -la'
 alias lt='eza --tree'
 alias cat='bat --style=plain --paging=never'
+# bgrep replaces rg (drop-in; guarded so a missing bgrep keeps real rg)
+if command -q bgrep
+    alias rg='bgrep'
+end
 
 # yazi cwd wrapper (ports nu `y` def)
 function y
@@ -49,4 +62,24 @@ function y
         end
         rm -f "$tmp"
     end
+end
+
+# fj wrapper: default to git.m4marvin.com (avoids repeating -H)
+# Pass through unchanged if -H/--host already given.
+function fj
+    for a in $argv
+        if test "$a" = "-H"
+            command fj $argv
+            return
+        end
+        if test "$a" = "--host"
+            command fj $argv
+            return
+        end
+        if string match -q -- "--host=*" $a
+            command fj $argv
+            return
+        end
+    end
+    command fj -H git.m4marvin.com $argv
 end
