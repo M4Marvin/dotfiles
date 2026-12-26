@@ -21,4 +21,7 @@ if status is-interactive
     if command -q atuin
         atuin init fish | source
     end
+    if test -d $HOME/.blood/shims
+        fish_add_path --prepend --move $HOME/.blood/shims
+    end
 end

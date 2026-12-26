@@ -34,10 +34,14 @@ use ($nu.default-config-dir | path join mise.nu)
 # mise.nu sets a snapshot PATH (no ~/.local/bin) and its pre-prompt hook
 # rebuilds PATH from __MISE_ORIG_PATH — include ~/.local/bin in both so
 # bgrep (alias rg below) resolves in interactive nu.
+let blood_shims = ($env.HOME | path join ".blood" "shims")
 if "__MISE_ORIG_PATH" in $env {
-    $env.__MISE_ORIG_PATH = ($env.__MISE_ORIG_PATH | split row (char esep) | prepend ($env.HOME | path join ".local" "bin") | uniq | str join (char esep))
+    $env.__MISE_ORIG_PATH = ($env.__MISE_ORIG_PATH | split row (char esep) | prepend ($env.HOME | path join ".local" "bin") | prepend $blood_shims | uniq | str join (char esep))
 }
 path add ($env.HOME | path join ".local" "bin")
+if ($blood_shims | path exists) {
+    $env.PATH = ($env.PATH | prepend $blood_shims | uniq)
+}
 
 alias ll = eza -l
 alias la = eza -a

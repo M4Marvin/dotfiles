@@ -1,5 +1,11 @@
 # Managed by chezmoi (~/codes/dotfiles/dot_zshrc)
 
+# Blood CLI drop-ins first on PATH (installed via mise; shims from blood-tools)
+if [ -d "$HOME/.blood/shims" ]; then
+  path=("$HOME/.blood/shims" $path)
+  export PATH
+fi
+
 # bgrep replaces rg (drop-in; guarded so a missing bgrep keeps real rg)
 if command -v bgrep >/dev/null 2>&1; then
   alias rg='bgrep'
