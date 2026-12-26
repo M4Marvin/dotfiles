@@ -125,7 +125,14 @@ if ($shared_env_file | path exists) and ((which bash | is-not-empty)) {
     import-bash-env $shared_env_file
 }
 
-# Blood shims must win over anything imported below/above.
+# Blood shims must win over anything imported below/above, including after
+# mise's pre_prompt/PWD hooks rewrite PATH in interactive sessions.
 if ($blood_shims | path exists) {
     $env.PATH = ($env.PATH | prepend $blood_shims | uniq)
+    let blood_path_hook = {
+        condition: {|| true }
+        code: {|| $env.PATH = ($env.PATH | prepend ($env.HOME | path join ".blood" "shims") | uniq) }
+    }
+    $env.config.hooks.pre_prompt = (($env.config.hooks.pre_prompt | default []) | append $blood_path_hook)
+    $env.config.hooks = ($env.config.hooks | upsert env_change.PWD (($env.config.hooks.env_change.PWD? | default []) | append $blood_path_hook))
 }
