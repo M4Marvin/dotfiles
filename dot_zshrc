@@ -1,0 +1,11 @@
+# Managed by chezmoi (~/codes/dotfiles/dot_zshrc)
+
+# bgrep replaces rg (drop-in; guarded so a missing bgrep keeps real rg)
+if command -v bgrep >/dev/null 2>&1; then
+  alias rg='bgrep'
+fi
+
+# Atuin shell history (matches fish, bash, nushell)
+if command -v atuin >/dev/null 2>&1; then
+  eval "$(atuin init zsh)"
+fi
