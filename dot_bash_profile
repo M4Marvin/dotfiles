@@ -14,6 +14,8 @@ export BAT_THEME="Catppuccin Mocha"
 export EZA_CONFIG_DIR="$HOME/.config/eza"
 export EDITOR=nvim
 export CARAPACE_BRIDGES="zsh,fish,bash,inshellisense"
+export FZF_DEFAULT_OPTS_FILE="$HOME/.config/fzf/config"
+export FZF_CTRL_R_COMMAND=""
 case "$(uname -s)" in
   Darwin) export SHELL=/bin/zsh ;;
   *) export SHELL=/usr/bin/bash ;;

@@ -12,6 +12,7 @@ dot_config/nushell/carapace.nu
 dot_config/nushell/mise.nu
 dot_config/nushell/zoxide.nu
 dot_config/nushell/atuin.nu
+dot_config/nushell/fzf.nu
 dot_config/nushell/history.txt
 
 # Per-machine auth state (do NOT sync gh tokens)

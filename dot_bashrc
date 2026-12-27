@@ -18,6 +18,8 @@ export BAT_THEME="Catppuccin Mocha"
 export EZA_CONFIG_DIR="$HOME/.config/eza"
 export EDITOR=nvim
 export CARAPACE_BRIDGES="zsh,fish,bash,inshellisense"
+export FZF_DEFAULT_OPTS_FILE="$HOME/.config/fzf/config"
+export FZF_CTRL_R_COMMAND=""
 case "$(uname -s)" in
   Darwin) export SHELL=/bin/zsh ;;
   *) export SHELL=/usr/bin/bash ;;
@@ -88,6 +90,9 @@ case "$-" in
     fi
     if command -v atuin >/dev/null 2>&1; then
       eval "$(atuin init bash)"
+    fi
+    if command -v fzf >/dev/null 2>&1; then
+      eval "$(fzf --bash)"
     fi
     case ";${PROMPT_COMMAND:-};" in
       *";_blood_path_prepend;"*) ;;

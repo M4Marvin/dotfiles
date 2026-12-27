@@ -11,6 +11,8 @@ export BAT_THEME="Catppuccin Mocha"
 export EZA_CONFIG_DIR="$HOME/.config/eza"
 export EDITOR=nvim
 export CARAPACE_BRIDGES="zsh,fish,bash,inshellisense"
+export FZF_DEFAULT_OPTS_FILE="$HOME/.config/fzf/config"
+export FZF_CTRL_R_COMMAND=""
 export SHELL=/bin/zsh
 
 case ":$PATH:" in *":$HOME/.local/bin:"*) ;; *) PATH="$HOME/.local/bin:$PATH" ;; esac

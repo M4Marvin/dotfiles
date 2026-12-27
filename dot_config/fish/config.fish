@@ -3,8 +3,12 @@
 
 # Nushell is the interactive login shell for humans on every machine.
 # `fish` started from a shell is non-login, so fish stays available there.
-if status is-interactive; and status-is-login; and command -q nu
-    exec nu
+if status is-interactive
+    if status is-login
+        if command -q nu
+            exec nu
+        end
+    end
 end
 
 # Interactive-only settings
