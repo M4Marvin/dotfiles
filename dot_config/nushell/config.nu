@@ -155,8 +155,8 @@ if ($blood_shims | path exists) {
 }
 
 # Image display helpers (Nushell TUI image widget; Kitty/Sixel/iTerm2/half-block).
-def --wrapped img [source: any, ...rest] {
-    tui image $source ...$rest | tui run
+def img [source: any] {
+    tui image $source | tui run
 }
 
 def imgs [dir: path = "."] {
