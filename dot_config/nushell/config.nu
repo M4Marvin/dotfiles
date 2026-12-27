@@ -153,3 +153,20 @@ if ($blood_shims | path exists) {
     $env.config.hooks.pre_prompt = (($env.config.hooks.pre_prompt | default []) | append $blood_path_hook)
     $env.config.hooks = ($env.config.hooks | upsert env_change.PWD (($env.config.hooks.env_change.PWD? | default []) | append $blood_path_hook))
 }
+
+# Image display helpers (Nushell TUI image widget; Kitty/Sixel/iTerm2/half-block).
+def --wrapped img [...args] {
+    tui image ...$args | tui run
+}
+
+def imgs [dir: path = "."] {
+    let rows = (ls --all $dir
+        | where type == file
+        | where name =~ '(?i)\.(png|jpe?g|gif|webp|bmp|ico|tiff?)$'
+        | sort-by name)
+    if ($rows | is-empty) {
+        print "No images found."
+        return
+    }
+    $rows | tui split [(tui table) (tui preview --image-width "70%")] | tui run
+}

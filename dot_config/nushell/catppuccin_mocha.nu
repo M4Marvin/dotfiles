@@ -175,3 +175,23 @@ $env.config.menus = ($env.config.menus | each {|m|
         | upsert match_text { fg: $theme.peach attr: u }
         | upsert selected_match_text { fg: $theme.base bg: $theme.green attr: b })
 })
+
+# Match the `tui` widgets (tables, previews, images) to Catppuccin Mocha.
+$env.config.tui = ($env.config.tui | merge {
+    title_bar: { fg: $theme.base bg: $theme.mauve attr: b }
+    status_bar: { fg: $theme.text bg: $theme.surface0 }
+    border: { fg: $theme.surface2 }
+    border_focused: { fg: $theme.mauve }
+    border_type: "rounded"
+    selected: { fg: $theme.base bg: $theme.mauve }
+    header: { fg: $theme.blue attr: b }
+    muted: { fg: $theme.overlay1 }
+    highlight: { fg: $theme.yellow attr: b }
+    tab_active: { fg: $theme.green attr: bu }
+    tab_inactive: { fg: $theme.overlay1 }
+    progress: { fg: $theme.green }
+    button: { fg: $theme.base bg: $theme.green }
+    surface: { bg: $theme.base }
+    backdrop: { bg: $theme.mantle }
+    image_protocol: "auto"
+})
