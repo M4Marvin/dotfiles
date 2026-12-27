@@ -47,6 +47,10 @@ fi
 autoload -Uz compinit && compinit -i
 if command -v fzf >/dev/null 2>&1; then
   eval "$(fzf --zsh)"
+  if (( $+functions[fzf-completion] )); then
+    bindkey -M emacs '^I' fzf-completion
+    bindkey -M viins '^I' fzf-completion
+  fi
 fi
 
 _blood_path_prepend
