@@ -72,6 +72,23 @@ if $nu.os-info.name == "macos" {
 $env.config.show_banner = false
 $env.config.buffer_editor = "nvim"
 
+# Shared interactive features (Nushell 0.118+).
+$env.config.use_kitty_protocol = true
+$env.config.auto_pairs.enable = true
+$env.config.completions.algorithm = "fuzzy"
+$env.config.completions.sort = "smart"
+$env.config.completions.case_sensitive = false
+$env.config.completions.quick = true
+$env.config.completions.partial = true
+$env.config.completions.persistent_menus = true
+$env.config.cursor_shape.emacs = "blink_block"
+$env.config.cursor_shape.vi_insert = "blink_line"
+$env.config.cursor_shape.vi_normal = "block"
+$env.config.cursor_shape.vi_visual = "block"
+$env.config.cursor_shape.helix_insert = "blink_line"
+$env.config.cursor_shape.helix_normal = "block"
+$env.config.cursor_shape.helix_select = "block"
+
 $env.config.hooks.pre_prompt = ($env.config.hooks.pre_prompt | default [])
 $env.config.hooks.pre_prompt = ($env.config.hooks.pre_prompt | append {
     condition: {|| $env.LAST_EXIT_CODE != 0 and $env.LAST_EXIT_CODE != null }

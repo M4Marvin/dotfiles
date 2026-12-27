@@ -164,3 +164,14 @@ $env.config.explore = {
     },
     selected_cell: { bg: $theme.blue fg: $theme.base },
 }
+
+# Match menu colors to the Catppuccin Mocha palette.
+$env.config.menus = ($env.config.menus | each {|m|
+    let st = ($m.style? | default {})
+    $m | upsert style ($st
+        | upsert text $theme.text
+        | upsert selected_text { fg: $theme.base bg: $theme.green }
+        | upsert description_text $theme.subtext0
+        | upsert match_text { fg: $theme.peach attr: u }
+        | upsert selected_match_text { fg: $theme.base bg: $theme.green attr: b })
+})

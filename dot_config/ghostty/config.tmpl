@@ -2,7 +2,6 @@
 config-file = ?"~/.local/state/omarchy/current/theme/ghostty.conf"
 
 theme = Catppuccin Mocha
-{{- if eq .chezmoi.os "darwin" }}
 font-family = OpenMono Kinky Nerd
 font-family = Symbols Nerd Font
 font-style = Bold
@@ -10,10 +9,10 @@ font-style-bold = Black
 font-style-italic = Bold Italic
 font-style-bold-italic = Black Italic
 font-feature = calt
+{{- if eq .chezmoi.os "darwin" }}
 command = /opt/homebrew/bin/nu
 auto-update-channel = tip
 {{- else }}
-font-family = Google Sans Code NF
 command = {{ .chezmoi.homeDir }}/.local/share/mise/shims/nu
 {{- end }}
 font-size = 16
